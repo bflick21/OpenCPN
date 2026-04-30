@@ -162,7 +162,7 @@ endif()
 
 if(BUILD_SHARED_LIBS)
     # Building shared library
-    
+
     if(MSVC)
         # Workaround for some projects
         set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
@@ -172,7 +172,7 @@ if(BUILD_SHARED_LIBS)
         ${IXWEBSOCKET_SOURCES}
         ${IXWEBSOCKET_HEADERS}
     )
-    
+
     # Set library version
     set(version 11.3.2)
     set_target_properties(ixwebsocket PROPERTIES VERSION ${version})
@@ -242,18 +242,26 @@ if (NOT WIN32)
     endif (OPENSSL_FOUND)
   endif (QT_ANDROID)
 else (NOT WIN32)
-  target_include_directories(
-    ixwebsocket
-    PRIVATE ${CMAKE_SOURCE_DIR}/cache/buildwin/include/openssl
-  )
-  target_link_libraries(
-    ixwebsocket
-    PRIVATE ${CMAKE_SOURCE_DIR}/cache/buildwin/libssl.lib
-  )
-  target_link_libraries(
+  find_package(OpenSSL QUIET)
+  if (OPENSSL_FOUND)
+    message(STATUS "IXWebSocket: Windows OpenSSL found ${OPENSSL_INCLUDE_DIR}")
+    target_include_directories(ixwebsocket PRIVATE ${OPENSSL_INCLUDE_DIR})
+    target_link_libraries(ixwebsocket PRIVATE ${OPENSSL_LIBRARIES})
+    add_definitions(-DMG_ENABLE_OPENSSL)
+  else ()
+    target_include_directories(
       ixwebsocket
-      PRIVATE ${CMAKE_SOURCE_DIR}/cache/buildwin/libcrypto.lib
-  )
+      PRIVATE ${CMAKE_SOURCE_DIR}/cache/buildwin/include/openssl
+    )
+    target_link_libraries(
+      ixwebsocket
+      PRIVATE ${CMAKE_SOURCE_DIR}/cache/buildwin/libssl.lib
+    )
+    target_link_libraries(
+        ixwebsocket
+        PRIVATE ${CMAKE_SOURCE_DIR}/cache/buildwin/libcrypto.lib
+    )
+  endif ()
 endif (NOT WIN32)
 set(OPENSSL_FOUND TRUE)
   elseif (USE_MBED_TLS)
@@ -262,11 +270,11 @@ set(OPENSSL_FOUND TRUE)
     # This MBEDTLS_FOUND check is to help find a cmake manually configured MbedTLS
     if (NOT MBEDTLS_FOUND)
       find_package(MbedTLS REQUIRED)
-      
+
       if (MBEDTLS_VERSION_GREATER_THAN_3)
         target_compile_definitions(ixwebsocket PRIVATE IXWEBSOCKET_USE_MBED_TLS_MIN_VERSION_3)
       endif()
-      
+
     endif()
     target_include_directories(ixwebsocket PUBLIC $<BUILD_INTERFACE:${MBEDTLS_INCLUDE_DIRS}>)
     target_link_libraries(ixwebsocket PRIVATE ${MBEDTLS_LIBRARIES})
@@ -338,7 +346,7 @@ if (IXWEBSOCKET_INSTALL)
 
   configure_file("${CMAKE_CURRENT_LIST_DIR}/ixwebsocket-config.cmake.in" "${CMAKE_CURRENT_BINARY_DIR}/ixwebsocket-config.cmake" @ONLY)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ixwebsocket-config.cmake" DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/ixwebsocket")
-  
+
   set(prefix ${CMAKE_INSTALL_PREFIX})
   configure_file("${CMAKE_CURRENT_LIST_DIR}/ixwebsocket.pc.in" "${CMAKE_CURRENT_BINARY_DIR}/ixwebsocket.pc" @ONLY)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ixwebsocket.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
@@ -349,13 +357,12 @@ if (IXWEBSOCKET_INSTALL)
           DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ixwebsocket
   )
 endif()
-
 if (USE_WS OR USE_TEST)
   include(FetchContent)
   FetchContent_Declare(spdlog
       GIT_REPOSITORY "https://github.com/gabime/spdlog"
       GIT_TAG "v1.8.0"
-      GIT_SHALLOW 1) 
+      GIT_SHALLOW 1)
 
   FetchContent_MakeAvailable(spdlog)
 
@@ -368,7 +375,7 @@ if (USE_WS OR USE_TEST)
   endif()
 endif()
 
-if (BUILD_DEMO) 
+if (BUILD_DEMO)
   add_executable(demo main.cpp)
-  target_link_libraries(demo ixwebsocket) 
+  target_link_libraries(demo ixwebsocket)
 endif()

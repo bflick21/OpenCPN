@@ -16,9 +16,10 @@
 #ifdef _WIN32
 #include <basetsd.h>
 #ifdef _MSC_VER
-//typedef SSIZE_T ssize_t;
-// Nohal - We need to do this instead of the upstream SSIZE_T to have ssize_t compatible with wxWidgets
-typedef int ssize_t;
+#ifndef HAVE_SSIZE_T
+typedef SSIZE_T ssize_t;
+#define HAVE_SSIZE_T
+#endif
 #endif
 #endif
 

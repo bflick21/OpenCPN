@@ -366,32 +366,29 @@ if (OCPN_USE_CURL)
   endif ()
 endif ()
 
-if (NOT WIN32)
-  if(APPLE AND OCPN_USE_DEPS_BUNDLE)
-    set(OPENSSL_ROOT_DIR ${OCPN_DEPS_BUNDLE_PATH})
-  endif()
-  find_package(OpenSSL)
-  if (OPENSSL_FOUND)
-    message(STATUS
-      "OpenSSL found ${OPENSSL_INCLUDE_DIR} ${OPENSSL_LIBRARIES}"
-    )
-    target_include_directories(_OCPN_MODEL INTERFACE ${OPENSSL_INCLUDE_DIR})
-    target_include_directories(_OCPN_MODEL INTERFACE ${OPENSSL_INCLUDE_DIR})
-    target_link_libraries(_OCPN_MODEL INTERFACE ${OPENSSL_LIBRARIES})
-  elseif (APPLE)
-    message(STATUS "Model: APPLE: Hardwiring /usr/local OpenSSL...")
-    target_include_directories(
-      _OCPN_MODEL INTERFACE /usr/local/opt/openssl@3/include
-    )
-    target_link_libraries(
-      _OCPN_MODEL
-        INTERFACE
-          /usr/local/opt/openssl@3/lib/libcrypto.3.dylib
-          /usr/local/opt/openssl@3/lib/libssl.3.dylib
-    )
-
-  endif ()
-else ()
+if(APPLE AND OCPN_USE_DEPS_BUNDLE)
+  set(OPENSSL_ROOT_DIR ${OCPN_DEPS_BUNDLE_PATH})
+endif()
+find_package(OpenSSL)
+if (OPENSSL_FOUND)
+  message(STATUS
+    "OpenSSL found ${OPENSSL_INCLUDE_DIR} ${OPENSSL_LIBRARIES}"
+  )
+  target_include_directories(_OCPN_MODEL INTERFACE ${OPENSSL_INCLUDE_DIR})
+  target_include_directories(_OCPN_MODEL INTERFACE ${OPENSSL_INCLUDE_DIR})
+  target_link_libraries(_OCPN_MODEL INTERFACE ${OPENSSL_LIBRARIES})
+elseif (APPLE)
+  message(STATUS "Model: APPLE: Hardwiring /usr/local OpenSSL...")
+  target_include_directories(
+    _OCPN_MODEL INTERFACE /usr/local/opt/openssl@3/include
+  )
+  target_link_libraries(
+    _OCPN_MODEL
+      INTERFACE
+        /usr/local/opt/openssl@3/lib/libcrypto.3.dylib
+        /usr/local/opt/openssl@3/lib/libssl.3.dylib
+  )
+elseif (WIN32)
   target_include_directories(
     _OCPN_MODEL
     INTERFACE ${CMAKE_SOURCE_DIR}/cache/buildwin/include/openssl
@@ -400,7 +397,7 @@ else ()
     _OCPN_MODEL
     INTERFACE ${CMAKE_SOURCE_DIR}/cache/buildwin/libssl.lib
   )
- target_link_libraries(
+  target_link_libraries(
     _OCPN_MODEL
     INTERFACE ${CMAKE_SOURCE_DIR}/cache/buildwin/libcrypto.lib
   )
