@@ -71,6 +71,9 @@ SET(GLU_SOURCES
 add_library(GLU_static STATIC ${GLU_SOURCES})
 add_library(glu_static::glu_static ALIAS GLU_static)
 set_target_properties(GLU_static PROPERTIES OUTPUT_NAME GLU)
+if (MSVC)
+  target_include_directories(GLU_static BEFORE PRIVATE "${CMAKE_BINARY_DIR}/include")
+endif ()
 target_include_directories(
   GLU_static PRIVATE ${CMAKE_CURRENT_LIST_DIR}/include
 )

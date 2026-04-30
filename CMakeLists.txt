@@ -142,7 +142,7 @@ set(OCPN_TARGET_TUPLE "" CACHE STRING
 )
 
 if (MSVC OR MINGW)
-  option(OCPN_USE_CRASHREPORT "Enable crash reporting" ON)
+  option(OCPN_USE_CRASHREPORT "Enable crash reporting" OFF)
 else ()
   set(OCPN_USE_CRASHREPORT FALSE)
 endif ()
@@ -636,13 +636,27 @@ if ((NOT OPENGLES_FOUND) AND (NOT QT_ANDROID))
 endif ()
 
 # configure GLEW
-if (OPENGL_FOUND AND CMAKE_HOST_WIN32)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/cache/buildwin/include/glew)
-  link_libraries(${CMAKE_SOURCE_DIR}/cache/buildwin/glew32.lib)
-elseif (OPENGL_FOUND AND NOT APPLE)
-  find_package(GLEW REQUIRED)
-  include_directories(${GLEW_INCLUDE_DIRS})
-  link_libraries(${GLEW_LIBRARIES})
+if (OPENGL_FOUND AND NOT APPLE)
+  find_package(GLEW QUIET)
+  if (GLEW_FOUND)
+    include_directories(${GLEW_INCLUDE_DIRS})
+    link_libraries(${GLEW_LIBRARIES})
+    # Code uses #include "glew.h" (no GL/ prefix). Write forwarding headers
+    # into build/include/ which is already first on every target's include path.
+    # The GL/glu.h wrapper ensures windows.h is included before the GLU header
+    # so APIENTRY and other Win32 types are defined when glu.h is parsed.
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/include/glew.h" "#include <GL/glew.h>\n")
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include/GL")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/include/GL/glu.h"
+         "#ifndef _WIN32_GLU_WRAPPER_H_\n#define _WIN32_GLU_WRAPPER_H_\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/libs/gl_headers/windows/GL/glu.h\"\n#endif\n")
+  elseif (CMAKE_HOST_WIN32)
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/cache/buildwin/include/glew)
+    link_libraries(${CMAKE_SOURCE_DIR}/cache/buildwin/glew32.lib)
+  else()
+    find_package(GLEW REQUIRED)
+    include_directories(${GLEW_INCLUDE_DIRS})
+    link_libraries(${GLEW_LIBRARIES})
+  endif()
 endif ()
 
 
