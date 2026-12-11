@@ -8,10 +8,10 @@
 param(
     [string]$BuildDir   = "$PSScriptRoot\build",
     [string]$DeployDir  = "$PSScriptRoot\build\Release",
-    [string]$WxDllDir   = "C:\Users\Brian\source\repos\ocpn_wxWidgets\install\lib\vc_x64_dll",
+    [string]$WxDllDir   = "$env:USERPROFILE\source\repos\ocpn_wxWidgets\install\lib\vc_x64_dll",
     [string]$VcpkgBin   = "C:\vcpkg\installed\x64-windows\bin",
-    [string]$PluginDir  = "C:\Users\Brian\source\repos\tg_OCPNPlugin\build\Release",
-    [string]$PluginSrc  = "C:\Users\Brian\source\repos\tg_OCPNPlugin"
+    [string]$PluginDir  = "$env:USERPROFILE\source\repos\tg_OCPNPlugin\build\Release",
+    [string]$PluginSrc  = "$env:USERPROFILE\source\repos\tg_OCPNPlugin"
 )
 
 Set-StrictMode -Version Latest
